@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>My 30-Day Discipline Challenge</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#1a2940;--text:#eef4ff;--muted:#9aabc4;--line:#2a3b55;--green:#36c98f;--gold:#f6c768;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#09111e 65%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 50px}.hero{padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(135deg,#192b43,#122033);box-shadow:0 14px 40px #0003}
+.eyebrow{color:var(--green);font-weight:800;font-size:12px;letter-spacing:1.5px}.hero h1{font-size:clamp(27px,6vw,40px);margin:8px 0}.hero p{color:var(--muted);margin:0;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#0d1929;border:1px solid var(--line);border-radius:15px;padding:12px}.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.section-title{font-size:18px;font-weight:800;margin:0 0 12px}
+.progress{height:12px;background:#26364d;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:linear-gradient(90deg,#22b77c,#70e0ae);border-radius:20px;transition:width .2s}
+.pill{font-size:12px;padding:6px 10px;border-radius:30px;background:#25364d;color:#dce8fa;font-weight:700}.pill.win{background:#123e32;color:#8df0c5}.pill.low{background:#49341b;color:#ffd98b}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:12px;font-weight:700;cursor:pointer}button:active{transform:scale(.98)}button.primary{background:var(--green);border-color:var(--green);color:#062016}
+button:disabled{opacity:.4;cursor:not-allowed}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}.day{padding:9px 2px;text-align:center;border-radius:10px;font-size:13px}.day.active{outline:2px solid var(--green);background:#1d3c3a}.day.done{background:#164532;color:#a5f4ce}.day.missed{background:#49341b;color:#ffdc9b}
+.taskgroup{margin-top:17px}.taskgroup h3{font-size:14px;color:var(--green);margin:0 0 8px}.task{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #24334a;line-height:1.35}.task:last-child{border:0}.task input{width:20px;height:20px;accent-color:var(--green);flex:none;margin:1px 0 0}.task small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.note{font-size:13px;color:var(--muted);line-height:1.55}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.date{color:var(--muted);font-size:13px}.footer{text-align:center;color:var(--muted);font-size:12px;margin:20px 0}
+textarea{width:100%;min-height:70px;background:#0d1929;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical}
+@media(max-width:420px){.stats{gap:6px}.stat{padding:9px}.stat strong{font-size:20px}.card{padding:14px}.days{gap:5px}.day{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+ <section class="hero">
+  <div class="eyebrow">ONE DAY AT A TIME • 30 DAYS</div>
+  <h1>My Discipline Challenge 💪</h1>
+  <p>Perfect is the aim. <b>90% or more = a winning day.</b> If a day is difficult, restart at the next task — not next Monday.</p>
+  <div class="stats">
+   <div class="stat"><strong id="winDays">0/30</strong><span>Winning days</span></div>
+   <div class="stat"><strong id="overall">0%</strong><span>Overall completion</span></div>
+   <div class="stat"><strong id="streak">0 🔥</strong><span>Current streak</span></div>
+  </div>
+ </section>
+
+ <section class="card">
+  <div class="row"><h2 class="section-title">Your 30-day journey</h2><span class="pill" id="dayLabel">Day 1 of 30</span></div>
+  <div class="days" id="days"></div>
+  <div class="row" style="margin-top:14px">
+   <button id="prev">← Previous</button><span class="date" id="dateLabel"></span><button id="next">Next →</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <div class="row"><h2 class="section-title" style="margin:0">Today's score</h2><span class="pill" id="status">Let's go</span></div>
+  <div class="row" style="margin-top:10px"><strong id="score">0 / 17 tasks</strong><strong id="percent">0%</strong></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <p class="note" id="scoreHint">Tick each task when you have genuinely completed it. 90% is your daily winning line.</p>
+  <div id="taskList"></div>
+  <div style="margin-top:18px">
+   <label for="reflection" class="section-title" style="font-size:14px">A note to yourself</label>
+   <textarea id="reflection" placeholder="What went well? What will I improve tomorrow?"></textarea>
+  </div>
+  <div class="actions">
+   <button class="primary" id="todayBtn">Go to today</button>
+   <button id="exportBtn">Export my progress</button>
+  </div>
+ </section>
+ <section class="card">
+  <h2 class="section-title">A kind reminder ❤️</h2>
+  <p class="note">A missed checkbox does not erase your progress. Masturbation is not a measure of your worth; if you want to reduce it, focus on triggers and habits without shaming yourself. For alcohol: if you ever drink heavily or daily, do not suddenly stop without medical advice, because withdrawal can be dangerous. Get medical help to make a safe plan.</p>
+  <p class="note">Exercise should build gradually. Rest when needed, and adjust the workout to your fitness and health.</p>
+ </section>
+ <div class="footer">Your progress is saved on this device in this browser. Keep this file and open it again whenever you need it.</div>
+</main>
+<script>
+const groups = [
+ {name:"🌅 Morning & movement",tasks:[
+  ["Wake up and make my bed","Start the day without scrolling."],
+  ["Drink water","A glass of water after waking."],
+  ["Morning walk / light movement","20–30 minutes; build up gradually."],
+  ["Exercise / workout","Do a suitable session; recovery counts when planned."]
+ ]},
+ {name:"🕌 Deen",tasks:[
+  ["Fajr prayer","Tick when prayed."],["Zuhr prayer","Tick when prayed."],["Asr prayer","Tick when prayed."],
+  ["Maghrib prayer","Tick when prayed."],["Isha prayer","Tick when prayed."],["Quran / reflection","Even 5–10 minutes is a start."]
+ ]},
+ {name:"🥗 Health & self-control",tasks:[
+  ["Eat a proper breakfast","A nourishing meal."],["Eat a proper lunch","A nourishing meal."],["Eat a proper dinner","A nourishing meal."],
+  ["Avoid alcohol today","If dependent or drinking heavily/daily, seek medical advice before stopping abruptly."],
+  ["Stay mindful of my triggers","Reduce porn/triggering content; no self-shaming if I slip."]
+ ]},
+ {name:"🌙 Evening",tasks:[
+  ["Learn or read for 20 minutes","Something useful for my future."],
+  ["Plan tomorrow","Choose the first small action."],
+  ["Put phone away before sleep","Aim for 7–9 hours of sleep."]
+ ]}
+];
+const allTasks=groups.flatMap(g=>g.tasks);
+const total=allTasks.length, threshold=Math.ceil(total*.9);
+const KEY="discipline30_v1";
+let data={start:new Date().toISOString().slice(0,10),days:{}};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.start&&saved.days)data=saved;}catch(e){}
+function dateAt(i){let d=new Date(data.start+"T12:00:00");d.setDate(d.getDate()+i);return d;}
+function key(i){return "d"+i;}
+function getDay(i){return data.days[key(i)]||{checks:[],note:""};}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function todayIndex(){let a=new Date(data.start+"T00:00:00"),b=new Date();return Math.max(0,Math.min(29,Math.floor((b-a)/86400000)));}
+let selected=todayIndex();
+function dayScore(i){return getDay(i).checks.length;}
+function render(){
+ const day=getDay(selected), count=day.checks.length, pct=Math.round(count/total*100);
+ document.getElementById("dayLabel").textContent=`Day ${selected+1} of 30`;
+ document.getElementById("dateLabel").textContent=dateAt(selected).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+ document.getElementById("score").textContent=`${count} / ${total} tasks`;
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("bar").style.width=pct+"%";
+ let status=document.getElementById("status");
+ status.textContent=count===total?"100% — PERFECT! 🏆":count>=threshold?"WINNING DAY! 🔥": "Keep going";
+ status.className="pill "+(count>=threshold?"win":count>0?"low":"");
+ document.getElementById("scoreHint").textContent=count>=threshold?"You have crossed your 90% winning line. Keep going if you want 100%!":`Complete ${Math.max(0,threshold-count)} more task(s) to reach your 90% winning line.`;
+ document.getElementById("reflection").value=day.note||"";
+ const list=document.getElementById("taskList");list.innerHTML="";
+ let idx=0;
+ groups.forEach(g=>{
+  const section=document.createElement("div");section.className="taskgroup";
+  const h=document.createElement("h3");h.textContent=g.name;section.appendChild(h);
+  g.tasks.forEach(t=>{
+   const id=idx++, label=document.createElement("label");label.className="task";
+   const cb=document.createElement("input");cb.type="checkbox";cb.checked=day.checks.includes(id);
+   cb.addEventListener("change",()=>{let d=getDay(selected);d.checks=cb.checked?[...d.checks,id]:d.checks.filter(x=>x!==id);data.days[key(selected)]=d;save();render();});
+   const span=document.createElement("span");span.textContent=t[0];const small=document.createElement("small");small.textContent=t[1];span.appendChild(small);
+   label.append(cb,span);section.appendChild(label);
+  });list.appendChild(section);
+ });
+ const days=document.getElementById("days");days.innerHTML="";
+ for(let i=0;i<30;i++){const b=document.createElement("button");b.className="day";b.textContent=i+1;
+  const n=dayScore(i);if(n>=threshold)b.classList.add("done");else if(n>0)b.classList.add("missed");if(i===selected)b.classList.add("active");
+  b.title=`Day ${i+1}: ${Math.round(n/total*100)}%`;b.addEventListener("click",()=>{selected=i;render();});days.appendChild(b);}
+ document.getElementById("prev").disabled=selected===0;document.getElementById("next").disabled=selected===29;
+ let wins=0,sum=0,streak=0;for(let i=0;i<30;i++){let n=dayScore(i);sum+=n;if(n>=threshold)wins++;}
+ for(let i=Math.min(todayIndex(),29);i>=0;i--){if(dayScore(i)>=threshold)streak++;else break;}
+ document.getElementById("winDays").textContent=wins+"/30";
+ document.getElementById("overall").textContent=Math.round(sum/(30*total)*100)+"%";
+ document.getElementById("streak").textContent=streak+" 🔥";
+}
+document.getElementById("prev").onclick=()=>{selected=Math.max(0,selected-1);render();};
+document.getElementById("next").onclick=()=>{selected=Math.min(29,selected+1);render();};
+document.getElementById("todayBtn").onclick=()=>{selected=todayIndex();render();};
+document.getElementById("reflection").addEventListener("input",e=>{let d=getDay(selected);d.note=e.target.value;data.days[key(selected)]=d;save();});
+document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-discipline-30-day-progress.json";a.click();URL.revokeObjectURL(a.href);};
+render();
+</script>
+</body></html>
